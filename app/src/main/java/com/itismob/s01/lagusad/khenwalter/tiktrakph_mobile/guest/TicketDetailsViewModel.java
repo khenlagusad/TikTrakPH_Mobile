@@ -1,4 +1,3 @@
-
 package com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.guest;
 
 import androidx.lifecycle.LiveData;
@@ -11,7 +10,6 @@ import com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.data.model.Ticket;
 import com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.data.model.TicketStatus;
 import com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.data.model.Violation;
 import com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.data.repository.RepositoryProvider;
-import com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.data.source.MockData;
 
 import java.util.Locale;
 
@@ -80,35 +78,27 @@ public class TicketDetailsViewModel extends ViewModel {
             return;
         }
 
-        Violation violation = null;
+        // Retrieve violation from SQLite
+        Violation violation = RepositoryProvider
+                .getViolationRepository()
+                .getViolationById(ticket.getViolationId());
 
-        for (Violation item : MockData.getViolations()) {
-            if (item.getId() == ticket.getViolationId()) {
-                violation = item;
-                break;
-            }
-        }
-
+        // Retrieve enforcer from SQLite
         Enforcer enforcer = null;
+
         Integer enforcerId = ticket.getEnforcerId();
 
         if (enforcerId != null) {
-            for (Enforcer item : MockData.getEnforcers()) {
-                if (item.getId() == enforcerId) {
-                    enforcer = item;
-                    break;
-                }
-            }
+
+            enforcer = RepositoryProvider
+                    .getEnforcerRepository()
+                    .getEnforcerById(enforcerId);
         }
 
-        City city = null;
-
-        for (City item : MockData.getCities()) {
-            if (item.getId() == ticket.getCityId()) {
-                city = item;
-                break;
-            }
-        }
+        // Retrieve city from SQLite
+        City city = RepositoryProvider
+                .getCityRepository()
+                .getCityById(ticket.getCityId());
 
         TicketStatus status = RepositoryProvider
                 .getTicketRepository()
@@ -126,13 +116,21 @@ public class TicketDetailsViewModel extends ViewModel {
                 ticket.getReferenceNumber(),
                 amount,
                 status.name(),
-                violation != null ? violation.getName() : "Unknown violation",
-                violation != null ? violation.getDescription() : "No description available.",
+                violation != null
+                        ? violation.getName()
+                        : "Unknown violation",
+                violation != null
+                        ? violation.getDescription()
+                        : "No description available.",
                 ticket.getPlateNumber(),
                 ticket.getLicenseNumber(),
                 ticket.getIssuedAt(),
-                enforcer != null ? enforcer.getFullName() : "Not available",
-                city != null ? city.getName() : "Not available"
+                enforcer != null
+                        ? enforcer.getFullName()
+                        : "Not available",
+                city != null
+                        ? city.getName()
+                        : "Not available"
         );
 
         ticketDetails.setValue(details);
