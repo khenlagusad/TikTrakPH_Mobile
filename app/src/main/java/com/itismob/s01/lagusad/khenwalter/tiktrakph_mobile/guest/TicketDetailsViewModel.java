@@ -30,6 +30,7 @@ public class TicketDetailsViewModel extends ViewModel {
         public final String dateIssued;
         public final String enforcerName;
         public final String cityName;
+        public final int cityId;
 
         public TicketDetails(
                 int ticketId,
@@ -43,7 +44,8 @@ public class TicketDetailsViewModel extends ViewModel {
                 String licenseNumber,
                 String dateIssued,
                 String enforcerName,
-                String cityName
+                String cityName,
+                int cityId
         ) {
             this.ticketId = ticketId;
             this.ticketStatus = ticketStatus;
@@ -57,6 +59,7 @@ public class TicketDetailsViewModel extends ViewModel {
             this.dateIssued = dateIssued;
             this.enforcerName = enforcerName;
             this.cityName = cityName;
+            this.cityId = cityId;
         }
     }
 
@@ -130,7 +133,8 @@ public class TicketDetailsViewModel extends ViewModel {
                         : "Not available",
                 city != null
                         ? city.getName()
-                        : "Not available"
+                        : "Not available",
+                ticket.getCityId()
         );
 
         ticketDetails.setValue(details);

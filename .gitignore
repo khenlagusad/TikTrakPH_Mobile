@@ -13,3 +13,21 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Build outputs
+/app/build/
+*.apk
+*.aab
+
+# API keys and credentials
+secrets.properties
+apikey.properties
+.env
+.env.*
+!.env.example
+/app/google-services.json
+
+# Signing credentials
+*.jks
+*.keystore
+key.properties

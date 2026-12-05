@@ -291,6 +291,31 @@
                         android:textSize="15sp"
                         android:fontFamily="@font/quicksand_bold" />
 
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="Violation Location"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        android:fontFamily="@font/quicksand_bold" />
+
+                    <androidx.fragment.app.FragmentContainerView
+                        android:id="@+id/ticketMap"
+                        android:name="com.google.android.gms.maps.SupportMapFragment"
+                        android:layout_width="match_parent"
+                        android:layout_height="220dp"
+                        android:layout_marginTop="10dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Approximate city-level location only."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:fontFamily="@font/quicksand_regular" />
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

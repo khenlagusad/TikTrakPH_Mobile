@@ -20,12 +20,20 @@ import com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.R;
 import com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.data.model.TicketStatus;
 import com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.data.session.SessionManager;
 import com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile.databinding.FragmentTicketDetailsBinding;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.MarkerOptions;
 
 public class TicketDetailsFragment extends Fragment {
 
     private FragmentTicketDetailsBinding binding;
     private TicketDetailsViewModel viewModel;
     private int ticketId;
+    private GoogleMap googleMap;
+    private int currentCityId = -1;
+    private String currentCityName = "";
 
     public TicketDetailsFragment() {
     }
@@ -60,6 +68,7 @@ public class TicketDetailsFragment extends Fragment {
 
         setupBackButton();
         setupActions();
+        setupMap();
         observeTicketDetails();
 
         if (ticketId == -1) {
@@ -170,6 +179,11 @@ public class TicketDetailsFragment extends Fragment {
                     binding.tvEnforcerName.setText(details.enforcerName);
                     binding.tvCityName.setText(details.cityName);
 
+                    currentCityId = details.cityId;
+                    currentCityName = details.cityName;
+
+                    updateViolationMap();
+
                     updateAvailableActions(details.ticketStatus);
                 }
         );
@@ -236,6 +250,102 @@ public class TicketDetailsFragment extends Fragment {
             }
         }
     }
+
+
+    private void setupMap() {
+
+        SupportMapFragment mapFragment =
+                (SupportMapFragment) getChildFragmentManager()
+                        .findFragmentById(R.id.ticketMap);
+
+        if (mapFragment == null) {
+            return;
+        }
+
+        View currentView = binding.getRoot();
+
+        mapFragment.getMapAsync(map -> {
+
+            if (binding == null ||
+                    binding.getRoot() != currentView) {
+                return;
+            }
+
+            googleMap = map;
+
+            googleMap.getUiSettings()
+                    .setZoomControlsEnabled(true);
+
+            // Prevent conflicts with the parent ScrollView
+            googleMap.getUiSettings()
+                    .setScrollGesturesEnabled(false);
+
+            updateViolationMap();
+        });
+    }
+
+    private void updateViolationMap() {
+
+        if (googleMap == null || currentCityId == -1) {
+            return;
+        }
+
+        googleMap.clear();
+
+        LatLng location = getCityCoordinates(currentCityId);
+
+        if (location == null) {
+            return;
+        }
+
+        googleMap.addMarker(
+                new MarkerOptions()
+                        .position(location)
+                        .title(currentCityName)
+                        .snippet("Approximate violation area")
+        );
+
+        googleMap.moveCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                        location,
+                        12f
+                )
+        );
+    }
+
+    private LatLng getCityCoordinates(int cityId) {
+
+        switch (cityId) {
+
+            case 1:
+                // Manila
+                return new LatLng(14.5995, 120.9842);
+
+            case 2:
+                // Quezon City
+                return new LatLng(14.6760, 121.0437);
+
+            case 3:
+                // Caloocan
+                return new LatLng(14.6500, 120.9667);
+
+            case 4:
+                // Las Pinas
+                return new LatLng(14.4445, 120.9939);
+
+            case 5:
+                // Makati
+                return new LatLng(14.5547, 121.0244);
+
+            case 6:
+                // Malabon
+                return new LatLng(14.6681, 120.9658);
+
+            default:
+                return null;
+        }
+    }
+
 
     @Override
     public void onDestroyView() {
