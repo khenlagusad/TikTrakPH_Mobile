@@ -1,20 +1,28 @@
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services")
+}
+
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
 }
 
 android {
     namespace = "com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile"
-
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 36
 
     defaultConfig {
+        manifestPlaceholders["MAPS_API_KEY"] =
+            localProps.getProperty("MAPS_API_KEY", "")
         applicationId = "com.itismob.s01.lagusad.khenwalter.tiktrakph_mobile"
 
         minSdk = 24
-        targetSdk = 37
+        targetSdk = 36
 
         versionCode = 1
         versionName = "1.0"
@@ -24,9 +32,7 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            isMinifyEnabled = false
         }
     }
 
@@ -35,7 +41,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    // Generate ViewBinding classes from XML layouts
     buildFeatures {
         viewBinding = true
     }
@@ -47,6 +52,8 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    // Google Maps SDK
+    implementation("com.google.android.gms:play-services-maps:19.0.0")
 
     // Navigation Component
     implementation(libs.navigation.fragment)
@@ -55,14 +62,17 @@ dependencies {
     // RecyclerView
     implementation(libs.recyclerview)
 
-    // Lifecycle: ViewModel and LiveData
+    // Lifecycle
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
 
-    // Unit testing
-    testImplementation(libs.junit)
+    // Firebase
+    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-auth")
 
-    // Instrumented UI testing
+    // Testing
+    testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
 }
